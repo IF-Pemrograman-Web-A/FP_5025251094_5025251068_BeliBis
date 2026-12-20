@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Token desain dari Figma. Tailwind otomatis bikin utility-nya:
+   --color-brand  ->  bg-brand, text-brand, border-brand, ring-brand, dst.
+   --font-pixel   ->  font-pixel */
+@theme {
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --color-header: #f5cbcb; /* header, footer, tombol bulat */
+  --color-soft:   #ffe1e1; /* sidebar, card, pagination */
+  --color-main:   #faefee; /* background konten, search */
+  --color-brand:  #c4b1d4; /* ungu: logo, tombol, location */
+  --color-ph:     #d9d9d9; /* placeholder gambar */
+}
+
+/* Style global cukup di body: font + warna dasar berlaku di semua halaman */
+@layer base {
+  body {
+    @apply font-pixel bg-main text-black;
+  }
+}
