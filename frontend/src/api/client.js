@@ -1,6 +1,7 @@
-// Alamat backend. Isi lewat file frontend/.env:   VITE_API_URL=http://localhost:3000
-// Kalau KOSONG, frontend otomatis pakai data palsu (mock.js) supaya halaman bisa dicoba
-// tanpa backend. Begitu backend siap, isi .env lalu restart `npm run dev`.
+// Alamat backend PHP. Isi lewat frontend/.env:
+//     VITE_API_URL=http://localhost:8000
+// Kalau KOSONG, frontend memakai data palsu (mock.js) supaya halaman bisa dicoba tanpa backend.
+// Ubah .env lalu RESTART `npm run dev` (Vite hanya membaca .env saat start).
 const BASE = import.meta.env.VITE_API_URL ?? ''
 export const USE_MOCK = !import.meta.env.VITE_API_URL
 
@@ -12,20 +13,28 @@ export function imageUrl(path) {
   return `${BASE}/${path.replace(/^\/+/, '')}`
 }
 
-// Pembungkus fetch: pasang header JSON + token login, lempar Error kalau status bukan 2xx.
-// Error.message diambil dari { message } di body response backend, jadi bisa langsung
-// ditampilkan ke user ("Email atau password salah", dst).
+// Pembungkus fetch untuk backend PHP:
+//  - credentials: 'include'  -> browser mengirim & menyimpan COOKIE SESI (PHPSESSID).
+//    Backend memakai $_SESSION, bukan token, jadi tanpa ini login tidak "menempel":
+//    setiap request dianggap tamu baru dan /auth/me selalu 401.
+//  - Backend membalas error sebagai { "error": "..." }, jadi pesan diambil dari situ.
+//  - Content-Type hanya dipasang kalau ada body, supaya GET tetap "simple request"
+//    (tidak memicu preflight OPTIONS ekstra).
 export async function request(path, { method = 'GET', body } = {}) {
-  const token = localStorage.getItem('token')
-  const res = await fetch(BASE + path, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body && JSON.stringify(body),
-  })
+  let res
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      credentials: 'include',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body && JSON.stringify(body),
+    })
+  } catch {
+    // fetch hanya melempar kalau jaringan gagal total (server mati, CORS ditolak, dst.)
+    throw new Error('Tidak bisa terhubung ke server')
+  }
+  // Kalau PHP crash (fatal error), balasannya HTML, bukan JSON -> data = null
   const data = await res.json().catch(() => null)
-  if (!res.ok) throw new Error(data?.message ?? `Terjadi kesalahan (${res.status})`)
+  if (!res.ok) throw new Error(data?.error ?? data?.message ?? `Terjadi kesalahan (${res.status})`)
   return data
 }

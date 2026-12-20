@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import SearchBar from './SearchBar'
 
 // Props: showMenu (tampilkan hamburger?), sidebarOpen, onToggleSidebar
 export default function Header({ showMenu = true, sidebarOpen, onToggleSidebar }) {
@@ -32,11 +33,7 @@ export default function Header({ showMenu = true, sidebarOpen, onToggleSidebar }
         </button>
       )}
 
-      <input
-        type="search"
-        aria-label="Cari bis"
-        className="flex-1 min-w-0 h-10 md:h-12 bg-main px-3 md:px-4 outline-none focus:ring-2 focus:ring-brand"
-      />
+      <SearchBar />
 
       {/* Cart: link ke /cart + badge jumlah barang (dari CartContext) */}
       <Link to="/cart" aria-label={`Keranjang, ${count} barang`} className="relative shrink-0 px-1 md:px-6">
@@ -57,6 +54,11 @@ export default function Header({ showMenu = true, sidebarOpen, onToggleSidebar }
       {/* Belum login: Masuk/Daftar. Sudah login: nama + tombol Keluar. */}
       {user ? (
         <div className="flex items-center gap-3 shrink-0">
+          {/* Link Admin cuma muncul untuk role admin. Ini sekadar menyembunyikan menu;
+              pengamannya tetap di backend (lihat catatan di ProtectedRoute). */}
+          {user.role === 'admin' && (
+            <Link to="/admin" className="hidden sm:block text-sm font-bold underline">Admin</Link>
+          )}
           <span className="hidden lg:block max-w-32 truncate text-sm">Hai, {user.name}</span>
           <button
             onClick={logout}
