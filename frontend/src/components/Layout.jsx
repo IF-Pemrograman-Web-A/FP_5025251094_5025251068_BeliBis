@@ -1,28 +1,48 @@
+import { useState } from 'react'
+import { Outlet } from 'react-router-dom'
 import Header from './Header'
 import Sidebar from './Sidebar'
 import Footer from './Footer'
 
-// Kerangka yang SAMA di semua halaman: header di atas, sidebar di kiri, footer di bawah.
-// Isi yang beda-beda per halaman masuk lewat `children`.
-export default function Layout({ children }) {
-  return (
-    // min-h-screen + flex-col: footer selalu nempel di dasar layar walau konten sedikit
-    <div className="min-h-screen flex flex-col">
-      <Header />
+const isDesktop = () => window.matchMedia('(min-width: 768px)').matches
 
-      {/* flex-1: bagian tengah mengambil semua sisa tinggi.
-          relative: jadi patokan buat location pill yang absolute */}
+// Sekarang jadi "route layout": isi halaman tidak lagi lewat {children}, tapi lewat <Outlet />,
+// yaitu lubang tempat React Router memasang halaman yang cocok dengan URL.
+// Header/Sidebar/Footer tetap, hanya isi <Outlet /> yang berganti saat pindah halaman.
+//
+// Prop `sidebar`: beranda butuh sidebar kategori, halaman produk/cart/login tidak.
+export default function Layout({ sidebar = true }) {
+  const [sidebarOpen, setSidebarOpen] = useState(isDesktop)
+
+  // Di HP sidebar menutupi layar; setelah user memilih kategori, tutup otomatis.
+  const closeOnMobile = () => { if (!isDesktop()) setSidebarOpen(false) }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header
+        showMenu={sidebar}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((o) => !o)}
+      />
+
       <div className="flex flex-1 relative">
-        {/* Location pill menempel di bawah header, di tengah */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 bg-brand rounded-b-xl px-10 py-1 text-xs">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 bg-brand rounded-b-xl px-6 md:px-10 py-1 text-xs whitespace-nowrap">
           Location: Surabaya Timur
         </div>
 
-        <Sidebar />
+        {sidebar && sidebarOpen && (
+          <div
+            className="md:hidden absolute inset-0 z-20 bg-black/30"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
 
-        {/* min-w-0 penting: tanpa ini, konten lebar (carousel/grid) bisa
-            mendorong main melebar keluar layar karena flex item default min-width: auto */}
-        <main className="flex-1 min-w-0 px-6 md:px-12 pt-14 pb-8">{children}</main>
+        {sidebar && <Sidebar open={sidebarOpen} onNavigate={closeOnMobile} />}
+
+        <main className="flex-1 min-w-0 px-4 md:px-12 pt-14 pb-8">
+          <Outlet />
+        </main>
       </div>
 
       <Footer />

@@ -1,39 +1,62 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { api } from '../api'
 import Carousel from '../components/Carousel'
 import ItemCard from '../components/ItemCard'
 import Pagination from '../components/Pagination'
 
-// DATA DUMMY. Nanti diganti fetch ke backend (lihat src/api), mis.:
-//   useEffect(() => { getBuses({ page }).then(setItems) }, [page])
 const SLIDES = [{ id: 1 }, { id: 2 }, { id: 3 }] // isi { id, src: '/img/promo1.jpg' } kalau sudah ada gambar
-const ITEMS = Array.from({ length: 12 }, (_, i) => ({
-  id: i + 1,
-  title: 'Lorem Ipsum',
-  description:
-    'dolor sit amet, consectetur adipiscing elit. Nulla semper in massa non fermentum. Sed vitae eleifend nibh. Etiam eget vehicula velit, eget maximus mauris. Donec in neque id sem dapibus gravida.',
-}))
 
-// Halaman = susunan komponen + state yang dibagi antar komponen.
 export default function Home() {
-  const [page, setPage] = useState(1)
-  const totalPages = 3
+  // Halaman & kategori disimpan di URL (?page=2&category=1), BUKAN useState.
+  // URL jadi satu-satunya sumber kebenaran: refresh tidak mereset, Back berfungsi.
+  const [params, setParams] = useSearchParams()
+  const page = Number(params.get('page') ?? 1)
+  const category = params.get('category')
 
-  // Pagination minta ganti halaman; kita jaga supaya tidak keluar rentang 1..totalPages
-  const changePage = (p) => setPage(Math.min(Math.max(p, 1), totalPages))
+  const [data, setData] = useState({ items: [], totalPages: 1 })
+  const [loading, setLoading] = useState(true)
+
+  // Fetch ulang tiap page/category berubah. `ignore` mencegah balapan: kalau user klik
+  // halaman 2 lalu cepat-cepat halaman 3, hasil halaman 2 yang telat datang dibuang.
+  useEffect(() => {
+    let ignore = false
+    setLoading(true)
+    api
+      .getProducts({ page, category })
+      .then((d) => { if (!ignore) setData(d) })
+      .catch(() => { if (!ignore) setData({ items: [], totalPages: 1 }) })
+      .finally(() => { if (!ignore) setLoading(false) })
+    return () => { ignore = true }
+  }, [page, category])
+
+  const changePage = (p) => {
+    const next = Math.min(Math.max(p, 1), data.totalPages)
+    // salin param yang ada (supaya ?category tidak hilang), ubah page saja
+    setParams((prev) => {
+      const n = new URLSearchParams(prev)
+      n.set('page', String(next))
+      return n
+    })
+  }
 
   return (
     <>
       <Carousel slides={SLIDES} />
 
-      {/* grid-cols-2 di layar kecil, 3 di lg ke atas. 12 item -> 4 baris x 3 kolom */}
-      <section className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-6">
-        {ITEMS.map((item) => (
-          // {...item} meneruskan semua field (title, description, image) jadi props
-          <ItemCard key={item.id} {...item} />
+      <section
+        className={`mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
+      >
+        {data.items.map((p) => (
+          <ItemCard key={p.id} {...p} />
         ))}
       </section>
 
-      <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+      {!loading && data.items.length === 0 && (
+        <p className="text-center py-16">Belum ada produk di kategori ini.</p>
+      )}
+
+      <Pagination page={page} totalPages={data.totalPages} onChange={changePage} />
     </>
   )
 }

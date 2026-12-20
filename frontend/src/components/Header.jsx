@@ -1,44 +1,78 @@
-// Header: satu baris flex. Urutan elemen = urutan di Figma, kiri ke kanan.
-export default function Header() {
+import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { useCart } from '../context/CartContext'
+
+// Props: showMenu (tampilkan hamburger?), sidebarOpen, onToggleSidebar
+export default function Header({ showMenu = true, sidebarOpen, onToggleSidebar }) {
+  const { user, logout } = useAuth()
+  const { count } = useCart()
+
   return (
-    // sticky top-0: tetap di atas saat scroll. z-30: di atas konten lain.
-    <header className="sticky top-0 z-30 bg-header h-24 flex items-center gap-6 pr-6">
-      {/* Logo: h-full bikin blok ungu setinggi header, rounded-br-3xl hanya
-          membulatkan pojok kanan-bawah (sesuai Figma) */}
-      <a href="/" className="h-full bg-brand rounded-br-3xl flex items-center gap-3 px-2 pr-4 shrink-0">
-        <span className="size-14 rounded-full bg-main" />
-        <span className="text-3xl font-bold">BeliBis</span>
-      </a>
+    <header className="sticky top-0 z-40 bg-header h-16 md:h-24 flex items-center gap-2 md:gap-6 pr-3 md:pr-6">
+      {/* <a href> diganti <Link to>: pindah halaman tanpa reload penuh, state app tidak hilang */}
+      <Link
+        to="/"
+        className="h-full bg-brand rounded-br-3xl flex items-center gap-3 px-2 sm:pr-4 shrink-0"
+      >
+        <span className="size-10 md:size-14 rounded-full bg-main" />
+        <span className="hidden sm:inline text-2xl md:text-3xl font-bold">BeliBis</span>
+      </Link>
 
-      {/* Hamburger: 3 garis dibuat dari span, tanpa icon library */}
-      <button className="flex flex-col gap-2 w-10 shrink-0" aria-label="Menu">
-        <span className="h-0.5 bg-black" />
-        <span className="h-0.5 bg-black" />
-        <span className="h-0.5 bg-black" />
-      </button>
+      {/* Hamburger hanya ada di halaman yang punya sidebar */}
+      {showMenu && (
+        <button
+          onClick={onToggleSidebar}
+          aria-label="Buka/tutup kategori"
+          aria-expanded={sidebarOpen}
+          className="flex flex-col gap-1.5 md:gap-2 w-8 md:w-10 shrink-0 py-2"
+        >
+          <span className="h-0.5 bg-black" />
+          <span className="h-0.5 bg-black" />
+          <span className="h-0.5 bg-black" />
+        </button>
+      )}
 
-      {/* Search: flex-1 = ambil semua sisa lebar. Elemen lain pakai shrink-0
-          supaya tidak ikut mengecil saat layar sempit, cuma search yang mengalah */}
       <input
         type="search"
         aria-label="Cari bis"
-        className="flex-1 h-12 bg-main px-4 outline-none focus:ring-2 focus:ring-brand"
+        className="flex-1 min-w-0 h-10 md:h-12 bg-main px-3 md:px-4 outline-none focus:ring-2 focus:ring-brand"
       />
 
-      <button aria-label="Keranjang" className="shrink-0 px-6">
-        <svg viewBox="0 0 64 48" className="w-14" fill="none" stroke="black" strokeWidth="2.5">
+      {/* Cart: link ke /cart + badge jumlah barang (dari CartContext) */}
+      <Link to="/cart" aria-label={`Keranjang, ${count} barang`} className="relative shrink-0 px-1 md:px-6">
+        <svg viewBox="0 0 64 48" className="w-9 md:w-14" fill="none" stroke="black" strokeWidth="2.5">
           <path d="M2 4h8l6 26h32l6-20H12" />
           <circle cx="22" cy="40" r="4" />
           <circle cx="44" cy="40" r="4" />
         </svg>
-      </button>
+        {count > 0 && (
+          <span className="absolute -top-1 right-0 md:right-3 min-w-5 h-5 px-1 rounded-full bg-brand text-xs font-bold grid place-items-center">
+            {count}
+          </span>
+        )}
+      </Link>
 
-      {/* Garis pemisah vertikal */}
-      <span className="w-0.5 h-16 bg-brand shrink-0" />
+      <span className="hidden sm:block w-0.5 h-16 bg-brand shrink-0" />
 
-      <button className="shrink-0 bg-brand rounded-2xl px-8 h-14 text-sm font-bold hover:brightness-95">
-        Masuk/Daftar
-      </button>
+      {/* Belum login: Masuk/Daftar. Sudah login: nama + tombol Keluar. */}
+      {user ? (
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="hidden lg:block max-w-32 truncate text-sm">Hai, {user.name}</span>
+          <button
+            onClick={logout}
+            className="whitespace-nowrap bg-brand rounded-2xl px-3 md:px-8 h-10 md:h-14 text-xs md:text-sm font-bold hover:brightness-95"
+          >
+            Keluar
+          </button>
+        </div>
+      ) : (
+        <Link
+          to="/login"
+          className="shrink-0 whitespace-nowrap bg-brand rounded-2xl px-3 md:px-8 h-10 md:h-14 grid place-items-center text-xs md:text-sm font-bold hover:brightness-95"
+        >
+          Masuk/Daftar
+        </Link>
+      )}
     </header>
   )
 }
