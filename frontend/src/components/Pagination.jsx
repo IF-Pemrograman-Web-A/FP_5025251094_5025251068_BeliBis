@@ -12,36 +12,35 @@ function getPages(page, total) {
 }
 
 // Props: page (halaman aktif), totalPages, onChange(pageBaru)
-// Komponen ini TIDAK menyimpan state sendiri; state-nya dipegang parent (Home).
-// Pola ini disebut "controlled component", jadi parent tahu halaman mana yang aktif
-// dan bisa fetch data yang sesuai.
+// Controlled component: state halaman dipegang parent (Home).
 export default function Pagination({ page, totalPages, onChange }) {
-  const circle = 'size-14 rounded-full bg-header grid place-items-center'
+  // Lingkaran lebih kecil di HP (40px) dan penuh dari 640px (56px)
+  const circle = 'size-10 sm:size-14 rounded-full bg-header grid place-items-center'
+  const label = 'text-lg sm:text-2xl font-bold'
 
   return (
-    // justify-end: rata kanan sesuai Figma
-    <nav className="mt-10 flex justify-end" aria-label="Halaman">
-      <div className="bg-soft flex items-center gap-4 px-4 py-3">
+    // Di HP di tengah, dari sm ke atas rata kanan sesuai Figma
+    <nav className="mt-10 flex justify-center sm:justify-end" aria-label="Halaman">
+      <div className="bg-soft flex items-center gap-2 sm:gap-4 px-3 sm:px-4 py-3">
         <button
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
           aria-label="Sebelumnya"
           className={`${circle} disabled:opacity-40`}
         >
-          <svg viewBox="0 0 24 24" className="w-6 text-brand" fill="currentColor">
+          <svg viewBox="0 0 24 24" className="w-5 sm:w-6 text-brand" fill="currentColor">
             <path d="M20 3v18L4 12z" />
           </svg>
         </button>
 
         {getPages(page, totalPages).map((p, i) =>
           p === '…' ? (
-            <span key={`gap-${i}`} className={`${circle} text-2xl font-bold`}>…</span>
+            <span key={`gap-${i}`} className={`${circle} ${label}`}>…</span>
           ) : (
             <button
               key={p}
               onClick={() => onChange(p)}
-              // halaman aktif dikasih ring ungu supaya kelihatan
-              className={`${circle} text-2xl font-bold ${p === page ? 'ring-4 ring-brand' : ''}`}
+              className={`${circle} ${label} ${p === page ? 'ring-4 ring-brand' : ''}`}
             >
               {p}
             </button>
@@ -52,9 +51,9 @@ export default function Pagination({ page, totalPages, onChange }) {
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Berikutnya"
-          className={`${circle} ml-4 disabled:opacity-40`}
+          className={`${circle} sm:ml-4 disabled:opacity-40`}
         >
-          <svg viewBox="0 0 24 24" className="w-6 text-brand" fill="currentColor">
+          <svg viewBox="0 0 24 24" className="w-5 sm:w-6 text-brand" fill="currentColor">
             <path d="M4 3v18l16-9z" />
           </svg>
         </button>

@@ -25,8 +25,9 @@ export default function Home() {
     <>
       <Carousel slides={SLIDES} />
 
-      {/* grid-cols-2 di layar kecil, 3 di lg ke atas. 12 item -> 4 baris x 3 kolom */}
-      <section className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* 1 kolom di HP, 2 dari 640px, 3 dari 1024px (12 item -> 4 baris x 3 kolom).
+          Card berisi teks panjang, jadi 2 kolom di HP kecil terlalu sempit. */}
+      <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {ITEMS.map((item) => (
           // {...item} meneruskan semua field (title, description, image) jadi props
           <ItemCard key={item.id} {...item} />
