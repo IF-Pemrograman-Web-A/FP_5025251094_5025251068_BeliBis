@@ -1,17 +1,22 @@
-const CATEGORIES = [
-  { name: 'Single Decker', count: 84 },
-  { name: 'Double Decker', count: 20 },
-  { name: 'Sleeper', count: 44 },
-]
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { api } from '../api'
 
-// Prop `open` datang dari Layout.
-//
-// Dua perilaku dalam satu elemen:
-//  - HP (<768px): `absolute` = melayang menimpa konten (drawer), digeser keluar layar
-//    pakai translate-x saat tertutup.
-//  - Desktop (>=768px): `md:static` = ikut alur layout, ditutup dengan mengecilkan
-//    lebar ke 0 sehingga konten main otomatis melebar mengisi ruangnya.
-export default function Sidebar({ open }) {
+// Kategori sekarang dari backend (tabel categories). Memilih kategori = mengubah URL
+// menjadi /?category=2. Beranda membaca parameter itu untuk memfilter produk, jadi
+// filter bisa di-bookmark/dibagikan dan tombol Back berfungsi.
+export default function Sidebar({ open, onNavigate }) {
+  const [categories, setCategories] = useState([])
+  const [params] = useSearchParams()
+  const active = params.get('category') // null = "Semua"
+
+  useEffect(() => {
+    api.getCategories().then(setCategories).catch(() => {})
+  }, [])
+
+  const linkClass = (isActive) =>
+    `flex justify-between hover:underline ${isActive ? 'font-bold underline' : ''}`
+
   return (
     <aside
       className={`
@@ -22,18 +27,25 @@ export default function Sidebar({ open }) {
         ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0 md:w-0'}
       `}
     >
-      {/* Isi dikunci w-56 supaya teks tidak ikut "ngelipat" selagi lebar aside
-          menyusut (overflow-hidden yang memotongnya) */}
       <div className="w-56 px-5 pt-6">
         <h2 className="text-center text-3xl font-bold mb-8">Kategori</h2>
 
         <ul className="space-y-4 text-sm font-medium">
-          {CATEGORIES.map((c) => (
-            <li key={c.name}>
-              <a href="#" className="flex justify-between hover:underline">
+          <li>
+            <Link to="/" onClick={onNavigate} className={linkClass(!active)}>
+              <span>Semua</span>
+            </Link>
+          </li>
+          {categories.map((c) => (
+            <li key={c.id}>
+              <Link
+                to={`/?category=${c.id}`}
+                onClick={onNavigate}
+                className={linkClass(active === String(c.id))}
+              >
                 <span>{c.name}</span>
-                <span>({c.count})</span>
-              </a>
+                <span>({c.product_count})</span>
+              </Link>
             </li>
           ))}
         </ul>
