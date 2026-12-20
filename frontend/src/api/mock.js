@@ -17,7 +17,7 @@ const CATEGORIES = [
 
 // price sengaja STRING ("1200000000.00") karena driver MySQL biasanya mengirim DECIMAL
 // sebagai string. Di UI selalu bungkus dengan Number() sebelum dihitung.
-const PRODUCTS = Array.from({ length: 30 }, (_, i) => {
+const SEED_PRODUCTS = Array.from({ length: 30 }, (_, i) => {
   const c = CATEGORIES[i % 3]
   return {
     id: i + 1,
@@ -32,45 +32,67 @@ const PRODUCTS = Array.from({ length: 30 }, (_, i) => {
   }
 })
 
+// Katalog disimpan di localStorage supaya produk yang ditambah/dihapus admin bertahan setelah refresh.
+const products = () => read('mock_products', SEED_PRODUCTS)
+
+// Akun admin bawaan untuk mencoba halaman admin di mode mock (backend asli: role diisi lewat database).
+const ADMIN = { id: 1, name: 'Admin', email: 'admin@belibis.test', password: 'admin123', role: 'admin' }
+const allUsers = () => {
+  const u = read('mock_users', [])
+  return u.some((x) => x.id === ADMIN.id) ? u : [ADMIN, ...u]
+}
+
 const userIdFromToken = () => {
   const t = localStorage.getItem('token')
   if (!t?.startsWith('mock-')) throw new Error('Belum login')
   return Number(t.slice(5))
 }
-const authResult = (u) => ({
-  token: `mock-${u.id}`,
-  user: { id: u.id, name: u.name, email: u.email, role: u.role },
-})
+// Meniru backend asli: login/register membuat "sesi" dan MENGEMBALIKAN OBJEK USER.
+// Di mock, "sesi" = nilai di localStorage (di backend asli itu cookie PHPSESSID).
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role })
+const startSession = (u) => {
+  localStorage.setItem('token', `mock-${u.id}`)
+  return publicUser(u)
+}
 
 // ---------- auth ----------
 export async function login(email, password) {
-  const u = read('mock_users', []).find(
+  const u = allUsers().find(
     (x) => x.email === email.trim().toLowerCase() && x.password === password
   )
   if (!u) throw new Error('Email atau password salah')
-  return wait(authResult(u))
+  return wait(startSession(u))
 }
 export async function register(name, email, password) {
-  const users = read('mock_users', [])
+  const users = allUsers()
   const mail = email.trim().toLowerCase()
   if (users.some((x) => x.email === mail)) throw new Error('Email sudah terdaftar')
   const u = { id: Date.now(), name: name.trim(), email: mail, password, role: 'buyer' }
   write('mock_users', [...users, u])
-  return wait(authResult(u))
+  return wait(startSession(u))
+}
+export function logout() {
+  localStorage.removeItem('token')
+  return wait({ message: 'Logged out successfully.' })
 }
 export async function me() {
   const id = userIdFromToken()
-  const u = read('mock_users', []).find((x) => x.id === id)
+  const u = allUsers().find((x) => x.id === id)
   if (!u) throw new Error('Sesi tidak valid')
-  return wait(authResult(u).user)
+  return wait(publicUser(u))
 }
 
 // ---------- katalog ----------
 export const getCategories = () =>
-  wait(CATEGORIES.map((c) => ({ ...c, product_count: PRODUCTS.filter((p) => p.categories_id === c.id).length })))
+  wait(CATEGORIES.map((c) => ({ ...c, product_count: products().filter((p) => p.categories_id === c.id).length })))
 
-export function getProducts({ page = 1, category, limit = 12 } = {}) {
-  const list = category ? PRODUCTS.filter((p) => p.categories_id === Number(category)) : PRODUCTS
+export function getProducts({ page = 1, category, q, limit = 12 } = {}) {
+  let list = category ? products().filter((p) => p.categories_id === Number(category)) : products()
+  // meniru backend: name LIKE %q% OR description LIKE %q% (tidak peka huruf besar/kecil)
+  if (q) {
+    const k = q.toLowerCase()
+    list = list.filter((p) => p.name.toLowerCase().includes(k) || p.description.toLowerCase().includes(k))
+  }
   const start = (page - 1) * limit
   return wait({
     items: list.slice(start, start + limit),
@@ -78,7 +100,7 @@ export function getProducts({ page = 1, category, limit = 12 } = {}) {
   })
 }
 export function getProduct(id) {
-  const p = PRODUCTS.find((x) => x.id === Number(id))
+  const p = products().find((x) => x.id === Number(id))
   return p ? wait(p) : Promise.reject(new Error('Produk tidak ditemukan'))
 }
 
@@ -90,14 +112,14 @@ export function getCart() {
     rows()
       .filter((r) => r.users_id === uid)
       .map((r) => {
-        const p = PRODUCTS.find((x) => x.id === r.products_id)
+        const p = products().find((x) => x.id === r.products_id)
         return { id: r.id, quantity: r.quantity, product: p }
       })
   )
 }
 export function addToCart(productId, quantity) {
   const uid = userIdFromToken()
-  const p = PRODUCTS.find((x) => x.id === Number(productId))
+  const p = products().find((x) => x.id === Number(productId))
   if (!p || p.stock < 1) return Promise.reject(new Error('Stok habis'))
   const all = rows()
   const row = all.find((r) => r.users_id === uid && r.products_id === p.id)
@@ -110,7 +132,7 @@ export function addToCart(productId, quantity) {
 export function updateCartItem(id, quantity) {
   const all = rows()
   const row = all.find((r) => r.id === id)
-  const p = PRODUCTS.find((x) => x.id === row.products_id)
+  const p = products().find((x) => x.id === row.products_id)
   row.quantity = Math.max(1, Math.min(p.stock, quantity))
   write('mock_cart', all)
   return wait({ ok: true })
@@ -131,4 +153,43 @@ export async function checkout() {
   write('mock_orders', [...read('mock_orders', []), { ...order, users_id: uid }])
   write('mock_cart', rows().filter((r) => r.users_id !== uid))
   return wait(order)
+}
+
+// ---------- admin (meniru requireAdmin() di backend) ----------
+function requireAdminMock() {
+  let id
+  try { id = userIdFromToken() } catch { throw new Error('Unauthorized. Please log in.') }
+  const u = allUsers().find((x) => x.id === id)
+  if (u?.role !== 'admin') throw new Error('Forbidden. Admin access required.')
+}
+
+export async function createProduct(data) {
+  requireAdminMock()
+  const cat = CATEGORIES.find((c) => c.id === Number(data.categories_id))
+  if (!String(data.name ?? '').trim() || !(Number(data.price) >= 0))
+    throw new Error('Valid name and non-negative price are required.')
+  if (!cat) throw new Error('Invalid categories_id reference.')
+  const list = products()
+  const p = {
+    id: Math.max(0, ...list.map((x) => x.id)) + 1,
+    name: data.name.trim(),
+    price: Number(data.price).toFixed(2),
+    description: data.description ?? '',
+    stock: Number(data.stock) || 0,
+    image_path: data.image_path ?? '',
+    categories_id: cat.id,
+    category_name: cat.name,
+  }
+  write('mock_products', [p, ...list]) // terbaru di atas, seperti ORDER BY created_at DESC
+  return wait(p)
+}
+
+export async function deleteProduct(id) {
+  requireAdminMock()
+  const list = products()
+  if (!list.some((p) => p.id === Number(id))) throw new Error('Product not found.')
+  write('mock_products', list.filter((p) => p.id !== Number(id)))
+  // ON DELETE CASCADE di cart_items: baris keranjang yang memuat produk ini ikut hilang
+  write('mock_cart', rows().filter((r) => r.products_id !== Number(id)))
+  return wait({ message: 'Product deleted.' })
 }

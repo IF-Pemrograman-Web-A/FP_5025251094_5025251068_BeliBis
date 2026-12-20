@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import Carousel from '../components/Carousel'
 import ItemCard from '../components/ItemCard'
@@ -8,31 +8,32 @@ import Pagination from '../components/Pagination'
 const SLIDES = [{ id: 1 }, { id: 2 }, { id: 3 }] // isi { id, src: '/img/promo1.jpg' } kalau sudah ada gambar
 
 export default function Home() {
-  // Halaman & kategori disimpan di URL (?page=2&category=1), BUKAN useState.
-  // URL jadi satu-satunya sumber kebenaran: refresh tidak mereset, Back berfungsi.
+  // Halaman, kategori, dan kata kunci disimpan di URL (?page=2&category=1&q=sleeper),
+  // BUKAN useState. URL jadi satu-satunya sumber kebenaran: refresh tidak mereset, Back berfungsi.
   const [params, setParams] = useSearchParams()
   const page = Number(params.get('page') ?? 1)
   const category = params.get('category')
+  const q = params.get('q')
 
   const [data, setData] = useState({ items: [], totalPages: 1 })
   const [loading, setLoading] = useState(true)
 
-  // Fetch ulang tiap page/category berubah. `ignore` mencegah balapan: kalau user klik
-  // halaman 2 lalu cepat-cepat halaman 3, hasil halaman 2 yang telat datang dibuang.
+  // Fetch ulang tiap page/category/q berubah. `ignore` mencegah balapan: kalau user mencari
+  // "double" lalu cepat-cepat "sleeper", hasil "double" yang telat datang dibuang.
   useEffect(() => {
     let ignore = false
     setLoading(true)
     api
-      .getProducts({ page, category })
+      .getProducts({ page, category, q })
       .then((d) => { if (!ignore) setData(d) })
       .catch(() => { if (!ignore) setData({ items: [], totalPages: 1 }) })
       .finally(() => { if (!ignore) setLoading(false) })
     return () => { ignore = true }
-  }, [page, category])
+  }, [page, category, q])
 
   const changePage = (p) => {
     const next = Math.min(Math.max(p, 1), data.totalPages)
-    // salin param yang ada (supaya ?category tidak hilang), ubah page saja
+    // salin param yang ada (supaya ?category dan ?q tidak hilang), ubah page saja
     setParams((prev) => {
       const n = new URLSearchParams(prev)
       n.set('page', String(next))
@@ -42,7 +43,16 @@ export default function Home() {
 
   return (
     <>
-      <Carousel slides={SLIDES} />
+      {/* Carousel = etalase promo. Saat user sedang mencari, yang ia mau hanya hasilnya,
+          jadi diganti judul hasil pencarian. */}
+      {q ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="text-2xl font-bold break-words min-w-0">Hasil untuk “{q}”</h1>
+          <Link to="/" className="text-sm underline shrink-0">Hapus pencarian</Link>
+        </div>
+      ) : (
+        <Carousel slides={SLIDES} />
+      )}
 
       <section
         className={`mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
@@ -53,10 +63,15 @@ export default function Home() {
       </section>
 
       {!loading && data.items.length === 0 && (
-        <p className="text-center py-16">Belum ada produk di kategori ini.</p>
+        <p className="text-center py-16 break-words">
+          {q ? `Tidak ada produk yang cocok dengan “${q}”.` : 'Belum ada produk di kategori ini.'}
+        </p>
       )}
 
-      <Pagination page={page} totalPages={data.totalPages} onChange={changePage} />
+      {/* Tanpa hasil, pagination "1" sendirian tidak ada gunanya */}
+      {data.items.length > 0 && (
+        <Pagination page={page} totalPages={data.totalPages} onChange={changePage} />
+      )}
     </>
   )
 }
