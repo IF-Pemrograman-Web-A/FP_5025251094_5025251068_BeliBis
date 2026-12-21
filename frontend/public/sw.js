@@ -10,7 +10,8 @@
 //      antrean IndexedDB di offline.js, bukan di sini.
 //
 // Naikkan VERSION ini tiap deploy besar supaya cache lama dibersihkan otomatis.
-const VERSION = 'v1'
+// v2: perbaiki cache aset dev + prefix /api di katalog (lihat catatan di bawah).
+const VERSION = 'v2'
 const SHELL_CACHE = `belibis-shell-${VERSION}`
 const STATIC_CACHE = `belibis-static-${VERSION}`
 const API_CACHE = `belibis-api-${VERSION}`
@@ -46,9 +47,14 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-const STATIC_EXT = /\.(js|mjs|css|woff2?|png|jpe?g|svg|webp|ico|gif)$/i
-// Hanya katalog publik yang di-cache. /cart, /orders, /auth, /admin sengaja tidak.
-const API_GET = /^\/(products|categories)(\/|$)/
+// JS/CSS hasil build (nama ber-hash di /assets/) aman cache-first. Modul dev
+// (/src/…) SENGAJA tidak di-cache — kalau ikut, perubahan kode tidak kebaca
+// sampai cache dibuang (dulu t2.js lama sempat tersangkut karena ini).
+const BUILT_JS = /^\/assets\/.*\.(js|mjs)$/i
+const STATIC_EXT = /\.(css|woff2?|png|jpe?g|svg|webp|ico|gif)$/i
+// Hanya katalog publik yang di-cache (perhatikan prefix /api — sama dengan
+// yang dipakai frontend). /cart, /orders, /auth, /admin sengaja tidak.
+const API_GET = /^\/api\/(products|categories)(\/|$)/
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
@@ -74,8 +80,8 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // --- 2. Aset hasil build (nama file ber-hash): cache-first ---
-  if (STATIC_EXT.test(url.pathname)) {
+  // --- 2. Aset hasil build (nama file ber-hash) + gambar/font: cache-first ---
+  if (BUILT_JS.test(url.pathname) || STATIC_EXT.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
