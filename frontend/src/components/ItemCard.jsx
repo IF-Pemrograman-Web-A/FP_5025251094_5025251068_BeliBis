@@ -1,14 +1,20 @@
-// Satu card = satu komponen, dipakai berulang lewat .map() di Home.
-// Semua yang berubah-ubah (foto, judul, deskripsi) masuk lewat props.
-export default function ItemCard({ image, title, description }) {
+import { Link } from 'react-router-dom'
+import ProductImage from './ProductImage'
+import { rupiah } from '../utils/format'
+
+// Props sekarang = nama kolom tabel products, jadi `<ItemCard {...product} />` langsung jalan.
+// Seluruh card adalah <Link> ke /products/:id, jadi area kliknya besar (bagus untuk HP).
+export default function ItemCard({ id, name, price, description, image_path }) {
   return (
-    <article className="bg-soft p-4 flex flex-col gap-3">
-      {/* aspect-square: selalu kotak berapa pun lebar kolom grid-nya */}
-      <div className="aspect-square bg-ph">
-        {image && <img src={image} alt={title} className="size-full object-cover" />}
-      </div>
-      <h3 className="text-xl font-medium">{title}</h3>
-      <p className="text-sm leading-snug">{description}</p>
-    </article>
+    <Link
+      to={`/products/${id}`}
+      className="bg-soft p-4 flex flex-col gap-3 hover:brightness-95 transition"
+    >
+      <ProductImage path={image_path} alt={name} className="aspect-square" />
+      <h3 className="text-xl font-medium">{name}</h3>
+      <p className="text-sm font-bold">{rupiah(price)}</p>
+      {/* line-clamp-4: deskripsi dipotong 4 baris, supaya semua card tingginya seragam */}
+      <p className="text-sm leading-snug line-clamp-4">{description}</p>
+    </Link>
   )
 }
