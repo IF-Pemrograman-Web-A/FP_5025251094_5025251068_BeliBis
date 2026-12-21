@@ -10,7 +10,7 @@
 //      antrean IndexedDB di offline.js, bukan di sini.
 //
 // Naikkan VERSION ini tiap deploy besar supaya cache lama dibersihkan otomatis.
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL_CACHE = `belibis-shell-${VERSION}`
 const STATIC_CACHE = `belibis-static-${VERSION}`
 const API_CACHE = `belibis-api-${VERSION}`
@@ -48,7 +48,7 @@ self.addEventListener('activate', (event) => {
 
 const STATIC_EXT = /\.(js|mjs|css|woff2?|png|jpe?g|svg|webp|ico|gif)$/i
 // Hanya katalog publik yang di-cache. /cart, /orders, /auth, /admin sengaja tidak.
-const API_GET = /^\/(products|categories)(\/|$)/
+const API_GET = /^\/api\/(products|categories)(\/|$)/
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
