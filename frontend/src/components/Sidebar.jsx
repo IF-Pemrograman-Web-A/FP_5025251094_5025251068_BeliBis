@@ -20,7 +20,7 @@ export default function Sidebar({ open, onNavigate }) {
   return (
     <aside
       className={`
-        absolute inset-y-0 left-0 z-30 md:static
+        fixed inset-y-0 left-0 z-30 md:static
         shrink-0 overflow-hidden bg-soft
         transition-[transform,width] duration-300
         w-56

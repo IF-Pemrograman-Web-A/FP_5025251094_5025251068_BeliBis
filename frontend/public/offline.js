@@ -22,13 +22,20 @@
     'Tidak ada koneksi — perubahan disimpan di perangkat dan akan disinkronkan otomatis saat online kembali.'
   var OFFLINE_NET_MSG = 'Tidak ada koneksi internet. Periksa lalu coba lagi.'
 
-  // ---------------------------------------------------------------- 1. Service worker
+// ---------------------------------------------------------------- 1. Service worker
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function (err) {
-        console.warn('Service worker gagal didaftarkan:', err)
+    var isLocalhost = ['localhost', '127.0.0.1'].indexOf(location.hostname) !== -1
+    if (isLocalhost) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) { reg.unregister() })
       })
-    })
+    } else {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function (err) {
+          console.warn('Service worker gagal didaftarkan:', err)
+        })
+      })
+    }
   }
 
   // ---------------------------------------------------------------- 2. IndexedDB
