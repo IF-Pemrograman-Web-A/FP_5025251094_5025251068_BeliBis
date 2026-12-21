@@ -8,6 +8,7 @@ import ProductPage from './pages/ProductPage'
 import CartPage from './pages/CartPage'
 import AuthPage from './pages/AuthPage'
 import AdminPage from './pages/AdminPage'
+import OrdersPage from './pages/OrdersPage'
 
 function NotFound() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
               {/* Wajib login: kalau belum, ProtectedRoute melempar ke /login */}
               <Route element={<ProtectedRoute />}>
                 <Route path="cart" element={<CartPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
               </Route>
 
               {/* Wajib login DAN role admin */}

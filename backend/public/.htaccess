@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Serve existing static files (such as uploaded product images) directly.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Forward all API routes to the single front controller.
+RewriteRule ^ index.php [QSA,L]

@@ -19,7 +19,7 @@ function loadEnv(string $envPath): void{
         $trimmed = trim($line);
 
         // Skip comment lines and malformed lines without an '=' separator
-        if($trimmed === '' || str_starts_with($trimmed, '#') || !str_containes($trimmed, '=')){
+        if($trimmed === '' || str_starts_with($trimmed, '#') || !str_contains($trimmed, '=')){
             continue;
         }
 

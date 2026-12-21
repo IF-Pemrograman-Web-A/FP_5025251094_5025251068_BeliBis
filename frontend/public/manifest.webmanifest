@@ -1,0 +1,32 @@
+{
+  "name": "BeliBis — Toko Online",
+  "short_name": "BeliBis",
+  "description": "Toko online lengkap: dari katalog produk sampai pembayaran (simulasi).",
+  "lang": "id",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faefee",
+  "theme_color": "#f5cbcb",
+  "icons": [
+    {
+      "src": "/belibis-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/belibis-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/belibis-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
