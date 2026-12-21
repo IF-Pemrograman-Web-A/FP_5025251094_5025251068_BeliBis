@@ -10,6 +10,7 @@ export default function CartPage() {
   const { items, loading, total, setQuantity, remove, checkout } = useCart()
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState(null) // id item, 'checkout', atau null
 
   async function run(fn) {
     setBusy(true)
@@ -63,13 +64,16 @@ export default function CartPage() {
                       disabled={busy}
                       onChange={(q) => run(() => setQuantity(id, q))}
                     />
-                    <button
-                      onClick={() => run(() => remove(id))}
-                      disabled={busy}
-                      className="text-sm underline disabled:opacity-50"
-                    >
-                      Hapus
-                    </button>
+                    {confirm === id ? (
+                      <span className="flex gap-3 text-sm">
+                        <button onClick={() => { setConfirm(null); run(() => remove(id)) }} className="font-bold underline">Ya, hapus</button>
+                        <button autoFocus onClick={() => setConfirm(null)} className="underline">Batal</button>
+                      </span>
+                    ) : (
+                      <button onClick={() => setConfirm(id)} disabled={busy} className="text-sm underline disabled:opacity-50">
+                        Hapus
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -86,13 +90,21 @@ export default function CartPage() {
               <span>Total</span>
               <span className="font-bold">{rupiah(total)}</span>
             </div>
+            {confirm === 'checkout' && <p className="text-sm">Buat pesanan senilai {rupiah(total)}?</p>}
             <button
-              onClick={onCheckout}
+              onClick={() => {
+                if (confirm !== 'checkout') return setConfirm('checkout')
+                setConfirm(null)
+                onCheckout()
+              }}
               disabled={busy}
               className="h-14 bg-brand rounded-2xl font-bold hover:brightness-95 disabled:opacity-50"
             >
-              {busy ? 'Memproses…' : 'Checkout'}
+              {busy ? 'Memproses…' : confirm === 'checkout' ? 'Ya, buat pesanan' : 'Checkout'}
             </button>
+            {confirm === 'checkout' && (
+              <button onClick={() => setConfirm(null)} className="text-sm underline">Batal</button>
+            )}
           </aside>
         </div>
       )}

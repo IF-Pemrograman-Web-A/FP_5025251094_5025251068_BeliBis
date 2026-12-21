@@ -57,8 +57,10 @@ export default function Header({ showMenu = true, sidebarOpen, onToggleSidebar }
           {/* Link Admin cuma muncul untuk role admin. Ini sekadar menyembunyikan menu;
               pengamannya tetap di backend (lihat catatan di ProtectedRoute). */}
           {user.role === 'admin' && (
-            <Link to="/admin" className="hidden sm:block text-sm font-bold underline">Admin</Link>
+            <Link to="/admin" className="text-xs md:text-sm font-bold underline">Admin</Link>
           )}
+          {/* Riwayat & status pesanan (T2) — untuk semua user yang login */}
+          <Link to="/orders" className="text-xs md:text-sm font-bold underline">Pesanan</Link>
           <span className="hidden lg:block max-w-32 truncate text-sm">Hai, {user.name}</span>
           <button
             onClick={logout}
