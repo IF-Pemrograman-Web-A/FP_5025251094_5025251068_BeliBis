@@ -68,17 +68,6 @@ export default function Home() {
         </div>
       ) : (
         <>
-          <div className="flex justify-center pt-2 pb-1">
-            {/* Logo BeliBis (512x512, file yang sama dipakai sebagai ikon PWA).
-                width/height eksplisit supaya area tidak "melompat" saat gambar dimuat. */}
-            <img
-              src="/belibis-512.png"
-              alt="Logo BeliBis"
-              width={512}
-              height={512}
-              className="w-36 md:w-48 h-auto"
-            />
-          </div>
           <Carousel slides={SLIDES} />
         </>
       )}

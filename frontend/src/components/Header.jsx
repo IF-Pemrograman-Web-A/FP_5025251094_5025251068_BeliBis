@@ -13,9 +13,16 @@ export default function Header({ showMenu = true, sidebarOpen, onToggleSidebar }
       {/* <a href> diganti <Link to>: pindah halaman tanpa reload penuh, state app tidak hilang */}
       <Link
         to="/"
+        aria-label="BeliBis"
         className="h-full bg-brand rounded-br-3xl flex items-center gap-3 px-2 sm:pr-4 shrink-0"
       >
-        <span className="size-10 md:size-14 rounded-full bg-main" />
+        {/* Logo menggantikan placeholder lingkaran. Ikon yang sama dipakai untuk
+            favicon/PWA (belibis-128.png). alt="" karena nama link sudah di
+            aria-label — di HP teks "BeliBis" disembunyikan, jadi screen reader
+            jangan mengandalkan teksnya. */}
+        <span className="size-10 md:size-14 rounded-full bg-main overflow-hidden grid place-items-center shrink-0">
+          <img src="/belibis-128.png" alt="" className="size-full object-contain p-1" />
+        </span>
         <span className="hidden sm:inline text-2xl md:text-3xl font-bold">BeliBis</span>
       </Link>
 

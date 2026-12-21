@@ -74,8 +74,8 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // --- 2. Aset hasil build (nama file ber-hash): cache-first ---
-  if (STATIC_EXT.test(url.pathname)) {
+  // --- 2. Aset hasil build (nama file ber-hash) + gambar/font: cache-first ---
+  if (BUILT_JS.test(url.pathname) || STATIC_EXT.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
