@@ -11,9 +11,10 @@ function listProducts(PDO $pdo): void
     $conditions = [];
     $params     = [];
 
-    if (!empty($_GET['category_id']) && is_numeric($_GET['category_id'])) {
+    $categoryId = $_GET['category_id'] ?? $_GET['category'] ?? null;
+    if (!empty($categoryId) && is_numeric($categoryId)) {
         $conditions[] = 'p.categories_id = ?';
-        $params[]     = (int) $_GET['category_id'];
+        $params[]     = (int) $categoryId;
     }
 
     if (isset($_GET['min_price']) && is_numeric($_GET['min_price'])) {
@@ -86,15 +87,15 @@ function validateProductPayload(array $body): array
     $categoryId  = $body['categories_id'] ?? null;
 
     if ($name === '' || !is_numeric($price) || (float) $price < 0) {
-        jsonResponse(['error' => 'Valid name and non-negative price are required.'], 400);
+        jsonResponse(['error' => 'Valid name and non-negative price are required.'], 422);
     }
 
     if (!is_numeric($stock) || (int) $stock < 0) {
-        jsonResponse(['error' => 'Stock must be a non-negative integer.'], 400);
+        jsonResponse(['error' => 'Stock must be a non-negative integer.'], 422);
     }
 
     if (!is_numeric($categoryId) || (int) $categoryId <= 0) {
-        jsonResponse(['error' => 'Valid categories_id is required.'], 400);
+        jsonResponse(['error' => 'Valid categories_id is required.'], 422);
     }
 
     return [
@@ -135,9 +136,52 @@ function createProduct(PDO $pdo): void
     } catch (PDOException $e) {
         // Error 23000 catches invalid foreign keys (e.g., nonexistent categories_id).
         if ((string) $e->getCode() === '23000') {
-            jsonResponse(['error' => 'Invalid categories_id reference.'], 400);
+            jsonResponse(['error' => 'Invalid categories_id reference.'], 422);
         }
         jsonResponse(['error' => 'Failed to create product.'], 500);
+    }
+}
+
+/**
+ * Updates an existing product by ID (Admin only).
+ * Why: Reuses validateProductPayload() to keep validation consistent with createProduct(),
+ * and fetches the updated row afterward so the frontend receives the exact saved state.
+ */
+function updateProduct(PDO $pdo, int $productId): void
+{
+    requireAdmin();
+    $data = validateProductPayload(getJsonBody());
+
+    // Confirm the product exists first so we return 404 instead of silently updating 0 rows.
+    $checkStmt = $pdo->prepare('SELECT id FROM products WHERE id = ?');
+    $checkStmt->execute([$productId]);
+    if (!$checkStmt->fetch()) {
+        jsonResponse(['error' => 'Product not found.'], 404);
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE products
+            SET name = ?, price = ?, description = ?, stock = ?, image_path = ?, categories_id = ?
+            WHERE id = ?'
+        );
+        $stmt->execute([
+            $data['name'],
+            $data['price'],
+            $data['description'],
+            $data['stock'],
+            $data['image_path'],
+            $data['categories_id'],
+            $productId,
+        ]);
+
+        // Return the fresh record including category_name and updated_at.
+        getProductById($pdo, $productId);
+    } catch (PDOException $e) {
+        if ((string) $e->getCode() === '23000') {
+            jsonResponse(['error' => 'Invalid categories_id reference.'], 422);
+        }
+        jsonResponse(['error' => 'Failed to update product.'], 500);
     }
 }
 
@@ -179,6 +223,8 @@ if ($method === 'GET' && $path === '/api/products') {
     createProduct($pdo);
 } elseif ($method === 'DELETE' && preg_match('#^/api/products/(\d+)$#', $path, $matches)) {
     deleteProduct($pdo, (int) $matches[1]);
+} elseif (($method === 'PUT' || $method === 'PATCH') && preg_match('#^/api/products/(\d+)$#', $path, $matches)) {
+    updateProduct($pdo, (int) $matches[1]);
 } else {
     jsonResponse(['error' => 'Products endpoint not found.'], 404);
-}
+} 

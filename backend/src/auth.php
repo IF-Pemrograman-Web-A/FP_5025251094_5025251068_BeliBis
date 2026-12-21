@@ -5,10 +5,21 @@ function handleRegister(PDO $pdo): void{
     $body       = getJsonBody();
     $name       = trim((string) ($body['name'] ?? ''));
     $email      = trim((string) ($body['email'] ?? ''));
-    $password   = (string) (body['password'] ?? '');
+    $password   = (string) ($body['password'] ?? '');
+
+
+
 
     if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6){
         jsonResponse(['error' => 'Valid name, email, and password (min 6 characters) are required.'], 400);
+    }
+
+    if (strlen($name) > 60) {
+    jsonResponse(['error' => 'Name must be 60 characters or fewer.'], 400);
+    }
+
+    if (strlen($email) > 100) {
+    jsonResponse(['error' => 'Email must be 100 characters or fewer.'], 400);
     }
 
     $passwordHash = password_hash($password, PASSWORD_BCRYPT);
