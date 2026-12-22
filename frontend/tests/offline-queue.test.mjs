@@ -150,7 +150,7 @@ test('mutasi saat offline disimpan ke IndexedDB, bukan hilang', async () => {
   k.setOnline(false)
 
   await assert.rejects(
-    k.window.fetch('/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"product_id":7}' }),
+    k.window.fetch('/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"products_id":7}' }),
     (err) => {
       assert.equal(err.name, 'OfflineQueuedError')
       assert.match(err.message, /disimpan di perangkat/)
@@ -162,7 +162,7 @@ test('mutasi saat offline disimpan ke IndexedDB, bukan hilang', async () => {
   assert.equal(pending.length, 1)
   assert.equal(pending[0].url, '/cart')
   assert.equal(pending[0].method, 'POST')
-  assert.equal(pending[0].body, '{"product_id":7}')
+  assert.equal(pending[0].body, '{"products_id":7}')
   assert.equal(pending[0].headers['Content-Type'], 'application/json')
   assert.ok(k.dispatched.includes('belibis:offline-queued'))
 })
@@ -201,7 +201,7 @@ test('kembali online → antrean disinkronkan berurutan lalu halaman dimuat ulan
   // Request yang masuk antrean memang menolak ke UI (dengan pesan "disimpan…").
   const expectQueued = (p) =>
     assert.rejects(p, (err) => err.name === 'OfflineQueuedError')
-  await expectQueued(k.window.fetch('/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"product_id":1}' }))
+  await expectQueued(k.window.fetch('/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"products_id":1}' }))
   await expectQueued(k.window.fetch('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }))
   assert.equal((await k.kit.pending()).length, 2)
 
@@ -217,7 +217,7 @@ test('kembali online → antrean disinkronkan berurutan lalu halaman dimuat ulan
   const replays = k.fetchCalls.filter((c) => c.url === '/cart' || c.url === '/checkout')
   assert.deepEqual(replays.map((c) => c.url), ['/cart', '/checkout'])
   assert.equal(replays[0].method, 'POST')
-  assert.equal(replays[0].body, '{"product_id":1}')
+  assert.equal(replays[0].body, '{"products_id":1}')
 
   await sleep(60) // reload dijadwalkan ±1 detik (dipercepat jadi 20ms di test)
   assert.equal(k.location.reloads, 1)
