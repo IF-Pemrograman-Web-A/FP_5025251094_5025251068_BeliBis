@@ -11,6 +11,7 @@ navigasi keyboard).
 
 ## ERD
 
+<img width="987" height="613" alt="FP_ECommerce_PWeb_PDM-2026-12-22_09-11" src="https://github.com/user-attachments/assets/9a9de71d-e30f-41d3-8c5b-a408a8b5fe0b" />
 
 
 ## Endpoint
@@ -89,7 +90,35 @@ diharapkan.
 ## Struktur
 
 ```
-
+/backend
+|-- /config/database.php
+|-- /database/schema.sql
+|-- /public
+      |-- .htaccess
+      `-- index.php
+|-- /src
+      |-- auth.php
+      |-- cart.php
+      |-- categories.php
+      |-- helpers.php
+      |-- orders.php
+      |-- products.php
+      `-- uploads.php
+`-- .env.example
+/frontend
+|-- /node-modules
+|-- /public
+      |-- belibis-128.png
+      |-- belibis-512.png
+      |-- manifest.webmanifest
+      |-- offline.js
+      `-- sw.js
+|-- /src
+|-- /
+/postman
+.gitignore
+/package.json/package-lock.json
+readme.md
 ```
 
 ## Video Demo
