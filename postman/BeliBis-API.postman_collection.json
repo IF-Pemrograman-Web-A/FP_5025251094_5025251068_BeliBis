@@ -1,0 +1,327 @@
+{
+  "info": {
+    "name": "BeliBis API",
+    "description": "Koleksi test API BeliBis (A3 — Testability). Semua path di bawah prefix {{base_url}} (default http://localhost:8000/api).\n\nCara pakai:\n1. Sesuaikan variabel collection `base_url` dengan alamat backend kamu.\n2. Aktifkan Postman → Settings → **Enable Cookie Jar** — sesi memakai cookie PHPSESSID.\n3. Jalankan folder **Auth → Login** dulu (akun admin untuk endpoint bertanda admin).\n4. Error backend berbentuk { \"message\" } atau { \"error\" }.\n\nEndpoint lengkap & aturan (stok, status) ada di KONTRAK-API.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "✓ Path sudah dicocokkan dengan src/api/index.js (login / register / logout / me). Login dulu sebelum folder lain (kecuali list produk/kategori yang publik).",
+      "item": [
+        {
+          "name": "Register (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "description": "Daftar akun baru. Role selalu buyer (ditentukan backend). → 200/201, sesi langsung aktif."
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@belibis.test\",\n  \"password\": \"rahasia123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "description": "→ 200 + cookie PHPSESSID. Pakai akun admin untuk folder Produk (create/update/delete), Kategori, Pesanan admin, dan Gambar."
+          }
+        },
+        {
+          "name": "Me (siapa yang sedang login)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] },
+            "description": "→ 200 objek user, atau 401 kalau belum login."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"] },
+            "description": "→ 200/204. Sesi dihancurkan di server (bukan cuma cookie dibuang)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Produk",
+      "description": "Sesuai KONTRAK-API.md. List & detail publik; create/update/delete butuh login admin. Response produk WAJIB menyertakan categories_id (dipakai form edit).",
+      "item": [
+        {
+          "name": "List + filter (kategori, harga, kata kunci)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products?page=1&category_id=1&min_price=10000&max_price=500000&q=",
+              "host": ["{{base_url}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "category", "value": "1" },
+                { "key": "min_price", "value": "10000" },
+                { "key": "max_price", "value": "500000" },
+                { "key": "q", "value": "" }
+              ]
+            },
+            "description": "→ 200 array ATAU { items, totalPages } (frontend menerima keduanya). Semua query opsional. Catatan: backend saat ini belum LIMIT/OFFSET — page diabaikan sampai ditambahkan (lihat KONTRAK)."
+          }
+        },
+        {
+          "name": "Detail produk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/products/1", "host": ["{{base_url}}"], "path": ["products", "1"] },
+            "description": "→ 200 produk + category_name + categories_id, atau 404."
+          }
+        },
+        {
+          "name": "Tambah produk (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bis Tingkat Premium\",\n  \"categories_id\": 1,\n  \"price\": 350000,\n  \"stock\": 10,\n  \"description\": \"Bis dua lantai, muat 60 penumpang.\",\n  \"image_path\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/products", "host": ["{{base_url}}"], "path": ["products"] },
+            "description": "→ 201 objek produk. 422 kalau name/price/categories_id tidak valid, 401/403 kalau bukan admin. image_path diisi hasil upload gambar (atau kosong)."
+          }
+        },
+        {
+          "name": "Ubah produk (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bis Tingkat Premium\",\n  \"categories_id\": 1,\n  \"price\": 375000,\n  \"stock\": 8,\n  \"description\": \"Bis dua lantai, muat 60 penumpang. Harga baru!\",\n  \"image_path\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/products/1", "host": ["{{base_url}}"], "path": ["products", "1"] },
+            "description": "→ 200 produk terbaru (termasuk category_name). 404 kalau id tidak ada. ⚠️ Endpoint edit belum ada di backend saat ini — buat dulu sesuai KONTRAK-API.md (bagian 1)."
+          }
+        },
+        {
+          "name": "Hapus produk (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{base_url}}/products/1", "host": ["{{base_url}}"], "path": ["products", "1"] },
+            "description": "→ 200. 409 kalau produk sudah pernah dipesan (FK RESTRICT pada order_items) — sengaja, riwayat pesanan tidak boleh rusak."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "description": "List publik; tulis butuh admin. 409 saat DELETE masih dipakai produk.",
+      "item": [
+        {
+          "name": "List kategori (+ product_count)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] },
+            "description": "→ 200 array [{ id, name, product_count }]."
+          }
+        },
+        {
+          "name": "Tambah kategori (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bis Premium\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] },
+            "description": "→ 200/201 kategori baru."
+          }
+        },
+        {
+          "name": "Ubah kategori (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bis Eksekutif\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/categories/1", "host": ["{{base_url}}"], "path": ["categories", "1"] },
+            "description": "→ 200 kategori terbaru."
+          }
+        },
+        {
+          "name": "Hapus kategori (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{base_url}}/categories/1", "host": ["{{base_url}}"], "path": ["categories", "1"] },
+            "description": "→ 204. 409 kalau masih ada produk di kategori ini."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Keranjang",
+      "description": "✓ Path sudah dicocokkan dengan src/api/index.js: GET/POST /api/cart, PATCH/DELETE /api/cart/:id, checkout = POST /api/orders. Butuh login.",
+      "item": [
+        {
+          "name": "Lihat keranjang",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/cart", "host": ["{{base_url}}"], "path": ["cart"] },
+            "description": "→ 200 array item [{ id, quantity, product }]."
+          }
+        },
+        {
+          "name": "Tambah ke keranjang",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"products_id\": 1,\n  \"quantity\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/cart", "host": ["{{base_url}}"], "path": ["cart"] },
+            "description": "→ 200/201. Stok BELUM berkurang di sini (baru setelah bayar)."
+          }
+        },
+        {
+          "name": "Ubah jumlah item",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/cart/1", "host": ["{{base_url}}"], "path": ["cart", "1"] },
+            "description": "→ 200. id = id baris cart_items (bukan products_id)."
+          }
+        },
+        {
+          "name": "Hapus item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{base_url}}/cart/1", "host": ["{{base_url}}"], "path": ["cart", "1"] },
+            "description": "→ 204."
+          }
+        },
+        {
+          "name": "Checkout (pending)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/orders", "host": ["{{base_url}}"], "path": ["orders"] },
+            "description": "→ 200 { id, status: \"pending\", total_price }. Cart dipindah ke orders + order_items, keranjang dikosongkan. Stok TIDAK berkurang sampai bayar."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pesanan",
+      "description": "Riwayat & bayar: login sebagai pembeli. Admin: login sebagai admin. Aturan status pending → paid dan potong stok ada di KONTRAK-API.md.",
+      "item": [
+        {
+          "name": "Riwayat pesanan saya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/orders", "host": ["{{base_url}}"], "path": ["orders"] },
+            "description": "→ 200 array pesanan milik user sesi, lengkap dengan items + status."
+          }
+        },
+        {
+          "name": "Bayar (simulasi pending → paid)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{base_url}}/orders/1/pay", "host": ["{{base_url}}"], "path": ["orders", "1", "pay"] },
+            "description": "→ 200 pesanan status paid + stok berkurang (satu transaksi DB). 409 kalau bukan pending / stok kurang. Jalankan dari hasil checkout dulu (ganti 1 dengan id pesanan milikmu)."
+          }
+        },
+        {
+          "name": "Admin: semua pesanan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/admin/orders", "host": ["{{base_url}}"], "path": ["admin", "orders"] },
+            "description": "→ 200 semua pesanan semua user (+ user_name). 403 kalau bukan admin."
+          }
+        },
+        {
+          "name": "Admin: ubah status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{base_url}}/admin/orders/1", "host": ["{{base_url}}"], "path": ["admin", "orders", "1"] },
+            "description": "→ 200. Status hanya pending | paid. Mengubah ke paid juga memotong stok (logika sama dengan /orders/:id/pay)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gambar (R4)",
+      "description": "Upload tervalidasi: tipe JPG/PNG/WebP/GIF, maks 2 MB, nama file dibuat acak di server.",
+      "item": [
+        {
+          "name": "Upload gambar (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Pilih file gambar dari komputer (JPG/PNG/WebP/GIF, maks 2 MB)"
+                }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/images", "host": ["{{base_url}}"], "path": ["images"] },
+            "description": "→ 201 { \"path\": \"uploads/….jpg\" }. Path ini yang diisi ke field image_path produk. 400/422 kalau bukan gambar atau kebesaran."
+          }
+        }
+      ]
+    }
+  ]
+}
