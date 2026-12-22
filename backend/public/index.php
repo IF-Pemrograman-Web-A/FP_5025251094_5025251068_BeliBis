@@ -45,14 +45,14 @@ function dispatchRequest(string $method, string $rawUri): void{
     $path = rtrim($path, '/') ?: '/';
 
     $routes = [
-        '/api/auth'       => __DIR__ . '/../src/auth.php',
-        '/api/categories' => __DIR__ . '/../src/categories.php',
-        '/api/products'   => __DIR__ . '/../src/products.php',
-        '/api/cart'       => __DIR__ . '/../src/cart.php',
+        '/api/auth'         => __DIR__ . '/../src/auth.php',
+        '/api/categories'   => __DIR__ . '/../src/categories.php',
+        '/api/products'     => __DIR__ . '/../src/products.php',
+        '/api/cart'         => __DIR__ . '/../src/cart.php',
         '/api/admin/orders' => __DIR__ . '/../src/orders.php',
-        '/api/orders'     => __DIR__ . '/../src/orders.php',
+        '/api/orders'       => __DIR__ . '/../src/orders.php',
         '/api/images'       => __DIR__ . '/../src/uploads.php',
-        '/api/uploads' => __DIR__ . '/../src/uploads.php',
+        '/api/uploads'      => __DIR__ . '/../src/uploads.php',
     ];
 
     foreach($routes as $prefix => $handlerFile){
