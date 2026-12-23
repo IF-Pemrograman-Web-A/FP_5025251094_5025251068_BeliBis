@@ -18,9 +18,9 @@ function handleImageUpload(): void
     }
 
     // Max 2 MB
-    $maxBytes = 2 * 1024 * 1024;
+    $maxBytes = 1 * 1024 * 1024;
     if ((int) $upload['size'] > $maxBytes) {
-        jsonResponse(['message' => 'Ukuran gambar maksimal 2 MB.'], 422);
+        jsonResponse(['message' => 'Ukuran gambar maksimal 1 MB.'], 422);
     }
 
     $tmpPath = $upload['tmp_name'];
@@ -36,11 +36,12 @@ function handleImageUpload(): void
         'image/png'  => 'png',
         'image/webp' => 'webp',
         'image/gif'  => 'gif',
+        'image/svg+xml'  => 'svg+xml',
     ];
 
     $mime = $imageInfo['mime'];
     if (!isset($allowedTypes[$mime])) {
-        jsonResponse(['message' => 'Format gambar tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.'], 422);
+        jsonResponse(['message' => 'Format gambar tidak didukung. Gunakan JPG, PNG, WebP, SVG, atau GIF.'], 422);
     }
 
     $extension = $allowedTypes[$mime];

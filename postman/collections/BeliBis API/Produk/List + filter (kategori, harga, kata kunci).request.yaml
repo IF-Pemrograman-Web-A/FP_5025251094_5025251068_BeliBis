@@ -1,0 +1,11 @@
+$kind: http-request
+description: "→ 200 array ATAU { items, totalPages } (frontend menerima keduanya). Semua query opsional. Catatan: backend saat ini belum LIMIT/OFFSET — page diabaikan sampai ditambahkan (lihat KONTRAK)."
+url: "{{base_url}}/products?page=1&category=1&min_price=10000&max_price=500000&q="
+method: GET
+queryParams:
+  page: "1"
+  category: "1"
+  min_price: "10000"
+  max_price: "500000"
+  q: ""
+order: 1000

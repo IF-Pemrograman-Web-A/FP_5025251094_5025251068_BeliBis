@@ -42,7 +42,7 @@ function listProducts(PDO $pdo): void
         $sql .= ' WHERE ' . implode(' AND ', $conditions);
     }
 
-    $sql .= ' ORDER BY p.created_at DESC';
+    $sql .= ' ORDER BY c.name ASC, p.price ASC';
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);

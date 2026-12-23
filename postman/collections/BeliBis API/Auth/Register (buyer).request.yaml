@@ -1,0 +1,15 @@
+$kind: http-request
+description: Daftar akun baru. Role selalu buyer (ditentukan backend). → 200/201, sesi langsung aktif.
+url: "{{base_url}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Budi",
+      "email": "budi@example.com",
+      "password": "rahasia123"
+    }
+order: 1000

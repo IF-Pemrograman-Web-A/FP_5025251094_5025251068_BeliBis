@@ -1,0 +1,6 @@
+$kind: http-request
+name: "Admin: semua pesanan"
+description: → 200 semua pesanan semua user (+ user_name). 403 kalau bukan admin.
+url: "{{base_url}}/admin/orders"
+method: GET
+order: 3000

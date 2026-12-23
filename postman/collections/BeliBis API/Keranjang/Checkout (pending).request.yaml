@@ -1,0 +1,10 @@
+$kind: http-request
+description: '→ 200 { id, status: "pending", total_price }. Cart dipindah ke orders + order_items, keranjang dikosongkan. Stok TIDAK berkurang sampai bayar.'
+url: "{{base_url}}/orders"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{}"
+order: 5000

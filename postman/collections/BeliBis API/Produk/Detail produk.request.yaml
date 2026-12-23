@@ -1,0 +1,5 @@
+$kind: http-request
+description: → 200 produk + category_name + categories_id, atau 404.
+url: "{{base_url}}/products/1"
+method: GET
+order: 2000

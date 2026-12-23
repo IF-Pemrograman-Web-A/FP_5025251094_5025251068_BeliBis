@@ -1,0 +1,5 @@
+$kind: http-request
+description: → 200. 409 kalau produk sudah pernah dipesan (FK RESTRICT pada order_items) — sengaja, riwayat pesanan tidak boleh rusak.
+url: "{{base_url}}/products/1"
+method: DELETE
+order: 5000

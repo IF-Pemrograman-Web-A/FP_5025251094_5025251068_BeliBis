@@ -84,7 +84,7 @@ export default function Home() {
       </div>
 
       <section
-        className={`mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
+        className={`mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
       >
         {data.items.map((p) => (
           <ItemCard key={p.id} {...p} />
