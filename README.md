@@ -1,6 +1,6 @@
 # FP_5025251094_5025251068_BeliBis
 
-Website E-Commerce dealer bis
+Website E-Commerce bisnis dealer bis sistem Dealer to Customer (D2C)
 
 **Fitur:** pencarian & filter produk (kategori, rentang harga) · auth session-cookie
 (buyer/admin) · keranjang → checkout → pesanan `pending` → bayar simulasi `paid`
@@ -94,6 +94,8 @@ diharapkan.
 |-- /config/database.php
 |-- /database/schema.sql
 |-- /public
+      |-- uploads
+      |-- 490d12c6f521efb3.svg+xml
       |-- .htaccess
       `-- index.php
 |-- /src
@@ -105,26 +107,91 @@ diharapkan.
       |-- products.php
       `-- uploads.php
 `-- .env.example
+/docs
+|-- demo.mp4
+`-- laporan.pdf
 /frontend
-|-- /node-modules
 |-- /public
+      |-- /img
+            |-- bus1.jpg
+            |-- bus2.jpg
+            `-- bus3.jpg
       |-- belibis-128.png
       |-- belibis-512.png
       |-- manifest.webmanifest
       |-- offline.js
       `-- sw.js
 |-- /src
-|-- /
+      |-- /api
+            |-- client.js
+            |-- index.js
+            |-- mock.js
+            `-- t2.js
+      |-- /assets
+            |-- hero.png
+            |-- react.svg
+            `-- vite.svg
+      |-- /components
+            |-- AdminOrders.jsx
+            |-- Carousel.jsx 
+            |-- CategoryManager.jsx
+            |-- Footer.jsx
+            |-- Header.jsx
+            |-- ItemCard.jsx
+            |-- Layout.jsx
+            |-- Pagination.jsx
+            |-- PriceFilter.jsx
+            |-- ProductForm.jsx
+            |-- ProductImage.jsx
+            |-- ProtectedRoute.jsx
+            |-- QtyStepper.jsx
+            |-- SearchBar.jsx
+            `-- Sidebar.jsx
+      |-- /context
+            |-- AuthContext.jsx
+            `-- CartContext.jsx
+      |-- /pages
+            |-- AdminPage.jsx
+            |-- AuthPage.jsx 
+            |-- CartPage.jsx
+            |-- Home.jsx
+            |-- OrdersPage.jsx
+            `-- ProductPage.jsx
+      |-- /utils/format.js
+      |-- App.css
+      |-- App.jsx
+      |-- index.css
+      `-- main.jsx
+|-- /tests
+      |-- offline-queue.test.mjs
+      `-- t2-api.test.mjs
+|-- .gitignore 
+|-- README.md
+|-- eslint.config.js
+|-- index.html
+|-- package-lock.json
+|-- package.json
+|-- vercel.json
+`-- vite.config.js
 /postman
+|-- collections
+|-- globals/workspace.globals.yaml
+`-- BeliBis-API.postman_collection.json
 .gitignore
-/package.json/package-lock.json
-readme.md
+README.md
+admin_cookies.txt
+package.json
+package-lock.json
 ```
 
 ## Video Demo
 
-# FP_5025251094_5025251068_E-Commerce
+[demo.mp4](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/main/docs/demo.mp4)
 
-Demo : [Demo.mp4](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/nana/docs/demo.mp4)
-Laporan : [Laporan.pdf](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/nana/docs/laporan.pdf)
-Readme : [README.md](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/satya/README.md)
+## Laporan
+
+[laporan.pdf](https://github.com/user-attachments/files/36844509/laporan.pdf)
+
+alt:
+[laporan.pdf](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/main/docs/laporan.pdf)
+
