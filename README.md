@@ -186,8 +186,12 @@ package-lock.json
 
 ## Video Demo
 
-[Demo.mp4](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/docs/demo.mp4)
+[demo.mp4](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/main/docs/demo.mp4)
 
 ## Laporan
 
-[Laporan.pdf](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/docs/laporan.pdf)
+[laporan.pdf](https://github.com/user-attachments/files/36844509/laporan.pdf)
+
+alt:
+[laporan.pdf](https://github.com/IF-Pemrograman-Web-A/FP_5025251094_5025251068_BeliBis/blob/main/docs/laporan.pdf)
+
