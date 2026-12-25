@@ -1,0 +1,5 @@
+$kind: http-request
+description: → 200 pesanan status paid + stok berkurang (satu transaksi DB). 409 kalau bukan pending / stok kurang. Jalankan dari hasil checkout dulu (ganti 1 dengan id pesanan milikmu).
+url: "{{base_url}}/orders/1/pay"
+method: POST
+order: 2000

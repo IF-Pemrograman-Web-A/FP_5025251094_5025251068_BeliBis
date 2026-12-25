@@ -1,0 +1,5 @@
+$kind: http-request
+description: → 204.
+url: "{{base_url}}/cart/1"
+method: DELETE
+order: 4000

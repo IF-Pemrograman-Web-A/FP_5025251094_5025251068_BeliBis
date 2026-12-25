@@ -1,0 +1,14 @@
+$kind: http-request
+description: → 200 + cookie PHPSESSID. Pakai akun admin untuk folder Produk (create/update/delete), Kategori, Pesanan admin, dan Gambar.
+url: "{{base_url}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "admin@belibis.test",
+      "password": "rahasia123"
+    }
+order: 2000

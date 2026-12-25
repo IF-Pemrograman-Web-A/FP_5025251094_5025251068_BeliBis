@@ -1,0 +1,3 @@
+$kind: collection
+description: "✓ Path sudah dicocokkan dengan src/api/index.js: GET/POST /api/cart, PATCH/DELETE /api/cart/:id, checkout = POST /api/orders. Butuh login."
+order: 4000

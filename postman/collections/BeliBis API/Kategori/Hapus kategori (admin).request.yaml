@@ -1,0 +1,5 @@
+$kind: http-request
+description: → 204. 409 kalau masih ada produk di kategori ini.
+url: "{{base_url}}/categories/1"
+method: DELETE
+order: 4000

@@ -1,0 +1,3 @@
+$kind: collection
+description: List publik; tulis butuh admin. 409 saat DELETE masih dipakai produk.
+order: 3000

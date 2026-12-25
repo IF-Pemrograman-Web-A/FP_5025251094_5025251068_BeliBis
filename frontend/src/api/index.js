@@ -85,4 +85,4 @@ const real = {
   checkout: () => request('/api/orders', { method: 'POST' }),
 }
 
-export const api = USE_MOCK ? mock : real
+export const api = real

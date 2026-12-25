@@ -1,0 +1,18 @@
+$kind: collection
+description: |-
+  Koleksi test API BeliBis (A3 — Testability). Semua path di bawah prefix {{base_url}} (default [http://localhost:8000/api](http://localhost:8000/api)).
+
+  Cara pakai:
+
+  1. Sesuaikan variabel collection `base_url` dengan alamat backend kamu.
+      
+  2. Aktifkan Postman → Settings → **Enable Cookie Jar** — sesi memakai cookie PHPSESSID.
+      
+  3. Jalankan folder **Auth → Login** dulu (akun admin untuk endpoint bertanda admin).
+      
+  4. Error backend berbentuk { "message" } atau { "error" }.
+      
+
+  Endpoint lengkap & aturan (stok, status) ada di KONTRAK-API.md.
+variables:
+  base_url: http://localhost:8000/api

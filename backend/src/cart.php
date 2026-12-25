@@ -118,9 +118,9 @@ function updateCartItem(PDO $pdo, int $userId, int $cartItemId): void
     // Verify ownership and fetch the product's current stock in one query.
     $stmt = $pdo->prepare(
         'SELECT ci.id, p.stock
-         FROM cart_items ci
-         INNER JOIN products p ON ci.products_id = p.id
-         WHERE ci.id = ? AND ci.users_id = ?'
+        FROM cart_items ci
+        INNER JOIN products p ON ci.products_id = p.id
+        WHERE ci.id = ? AND ci.users_id = ?'
     );
     $stmt->execute([$cartItemId, $userId]);
     $item = $stmt->fetch();

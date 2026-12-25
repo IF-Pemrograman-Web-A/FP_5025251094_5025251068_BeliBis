@@ -6,7 +6,14 @@ import ItemCard from '../components/ItemCard'
 import Pagination from '../components/Pagination'
 import PriceFilter from '../components/PriceFilter'
 
-const SLIDES = [{ id: 1 }, { id: 2 }, { id: 3 }] // isi { id, src: '/img/promo1.jpg' } kalau sudah ada gambar
+// Gambar featured di-HARDCODE: taruh file gambarnya di public/img/ dengan nama
+// sesuai src di bawah — tidak perlu endpoint atau tabel backend (ERD aman).
+// Kosongkan src ('') untuk slide yang belum punya gambar (jadi placeholder abu).
+const SLIDES = [
+  { id: 1, src: '/img/bus1.jpg' },
+  { id: 2, src: '/img/bus3.jpg' },
+  { id: 3, src: '/img/bus2.jpg' },
+]
 
 export default function Home() {
   // Halaman, kategori, kata kunci, dan rentang harga disimpan di URL
@@ -59,17 +66,15 @@ export default function Home() {
 
   return (
     <>
-      {/* Logo etalase + Carousel = etalase promo. Saat user sedang mencari, yang ia
-          mau hanya hasilnya, jadi logo & carousel diganti judul hasil pencarian. */}
+      {/* Carousel = etalase promo. Saat user sedang mencari, yang ia mau hanya hasilnya,
+          jadi diganti judul hasil pencarian. Logo BeliBis sendiri ada di header. */}
       {q ? (
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h1 className="text-2xl font-bold break-words min-w-0">Hasil untuk “{q}”</h1>
           <Link to="/" className="text-sm underline shrink-0">Hapus pencarian</Link>
         </div>
       ) : (
-        <>
-          <Carousel slides={SLIDES} />
-        </>
+        <Carousel slides={SLIDES} />
       )}
 
       {/* Filter rentang harga — menulis ?min/?max ke URL, membuang ?page (hasil baru
@@ -79,7 +84,7 @@ export default function Home() {
       </div>
 
       <section
-        className={`mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
+        className={`mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
       >
         {data.items.map((p) => (
           <ItemCard key={p.id} {...p} />

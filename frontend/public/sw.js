@@ -10,7 +10,7 @@
 //      antrean IndexedDB di offline.js, bukan di sini.
 //
 // Naikkan VERSION ini tiap deploy besar supaya cache lama dibersihkan otomatis.
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL_CACHE = `belibis-shell-${VERSION}`
 const STATIC_CACHE = `belibis-static-${VERSION}`
 const API_CACHE = `belibis-api-${VERSION}`

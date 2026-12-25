@@ -1,0 +1,5 @@
+$kind: http-request
+description: → 200 objek user, atau 401 kalau belum login.
+url: "{{base_url}}/auth/me"
+method: GET
+order: 3000

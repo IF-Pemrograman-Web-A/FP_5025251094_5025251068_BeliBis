@@ -10,8 +10,8 @@ const fileField =
 
 // Aturan validasi gambar — server WAJIB memakai batas yang sama (KONTRAK-API.md, POST /images).
 // Kalau mau ubah batasnya, ganti di sini dan di kontrak backend sekalian.
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-const MAX_IMAGE_MB = 2
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
+const MAX_IMAGE_MB = 1
 const MAX_IMAGE_BYTES = MAX_IMAGE_MB * 1024 * 1024
 
 // Form tambah / ubah produk. Kolomnya mengikuti tabel `products`, termasuk batas panjang dari schema
