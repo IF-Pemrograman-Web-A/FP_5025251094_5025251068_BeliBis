@@ -1,0 +1,14 @@
+$kind: http-request
+description: → 200/201. Stok BELUM berkurang di sini (baru setelah bayar).
+url: "{{base_url}}/cart"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "products_id": 1,
+      "quantity": 1
+    }
+order: 2000

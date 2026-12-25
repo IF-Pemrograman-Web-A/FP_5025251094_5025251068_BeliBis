@@ -1,0 +1,3 @@
+$kind: collection
+description: Sesuai KONTRAK-API.md. List & detail publik; create/update/delete butuh login admin. Response produk WAJIB menyertakan categories_id (dipakai form edit).
+order: 2000

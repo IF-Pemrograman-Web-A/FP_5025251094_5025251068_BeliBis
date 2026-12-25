@@ -1,0 +1,18 @@
+$kind: http-request
+description: → 200 produk terbaru (termasuk category_name). 404 kalau id tidak ada. ⚠️ Endpoint edit belum ada di backend saat ini — buat dulu sesuai KONTRAK-API.md (bagian 1).
+url: "{{base_url}}/products/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Bis Tingkat Premium",
+      "categories_id": 1,
+      "price": 375000,
+      "stock": 8,
+      "description": "Bis dua lantai, muat 60 penumpang. Harga baru!",
+      "image_path": ""
+    }
+order: 4000

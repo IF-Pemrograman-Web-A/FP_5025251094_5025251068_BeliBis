@@ -1,0 +1,14 @@
+$kind: http-request
+name: "Admin: ubah status"
+description: → 200. Status hanya pending | paid. Mengubah ke paid juga memotong stok (logika sama dengan /orders/:id/pay).
+url: "{{base_url}}/admin/orders/1"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "paid"
+    }
+order: 4000

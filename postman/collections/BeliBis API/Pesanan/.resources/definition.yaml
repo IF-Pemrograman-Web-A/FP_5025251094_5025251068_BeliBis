@@ -1,0 +1,3 @@
+$kind: collection
+description: "Riwayat & bayar: login sebagai pembeli. Admin: login sebagai admin. Aturan status pending → paid dan potong stok ada di KONTRAK-API.md."
+order: 5000

@@ -4,29 +4,25 @@ import { useEffect, useState } from 'react'
 //   slides   : [{ id, src?, alt? }]  -> kalau src kosong, tampil placeholder abu-abu
 //   interval : jeda autoplay (ms)
 export default function Carousel({ slides, interval = 4000 }) {
-  // STATE = data yang kalau berubah, React menggambar ulang komponen.
-  // Di versi HTML tadi ini variabel `index` + fungsi go() yang ubah DOM manual.
   const [index, setIndex] = useState(0)
   const total = slides.length
 
   // Modulo bikin loop: dari slide terakhir +1 balik ke 0, dari 0 -1 ke terakhir.
   const go = (i) => setIndex((i + total) % total)
 
-  // AUTOPLAY. Efek ini jalan ulang tiap `index` berubah (lihat dependency array),
-  // jadi timer otomatis di-reset setelah user klik panah/dot. Tidak perlu
-  // clearInterval manual di handler. Fungsi return = cleanup: timer lama dibuang
-  // sebelum yang baru dibuat, dan saat komponen hilang dari layar.
+  // Autoplay. Efek jalan ulang tiap `index` berubah, jadi timer otomatis ter-reset
+  // setelah user klik, dan tidak langsung loncat sedetik setelah klik.
   useEffect(() => {
     const t = setInterval(() => setIndex((i) => (i + 1) % total), interval)
     return () => clearInterval(t)
   }, [index, total, interval])
 
   return (
-    // overflow-hidden: slide di luar frame dipotong. relative: patokan tombol absolute.
-    <section className="relative overflow-hidden bg-ph h-64 md:h-96" aria-label="Featured">
-      {/* TRACK: semua slide berjajar horizontal, lalu seluruh track digeser.
-          Geser 100% per slide karena tiap slide min-w-full (selebar frame).
-          transition-transform bikin gesernya halus, bukan loncat. */}
+    <section
+      className="relative overflow-hidden bg-ph h-48 sm:h-64 md:h-96"
+      aria-label="Featured"
+    >
+      {/* TRACK: slide berjajar horizontal, track-nya digeser */}
       <div
         className="flex h-full transition-transform duration-500 ease-out"
         style={{ transform: `translateX(-${index * 100}%)` }}
@@ -34,7 +30,6 @@ export default function Carousel({ slides, interval = 4000 }) {
         {slides.map((s) => (
           <div key={s.id} className="min-w-full h-full">
             {s.src ? (
-              // object-cover: gambar memenuhi frame, dipotong rapi tanpa gepeng
               <img src={s.src} alt={s.alt ?? ''} className="size-full object-cover" />
             ) : (
               <div className="size-full grid place-items-center">Slide {s.id}</div>
@@ -43,29 +38,29 @@ export default function Carousel({ slides, interval = 4000 }) {
         ))}
       </div>
 
+      {/* ZONA KLIK: dua <button> transparan, masing-masing menutupi separuh carousel.
+          Kiri = mundur, kanan = maju. Pakai <button> (bukan div onClick) supaya bisa
+          difokus dengan Tab dan ditekan dengan Enter/Space, jadi aksesibel.
+          cursor-w-resize / cursor-e-resize = kursor berbentuk panah ke arah geser,
+          sebagai petunjuk visual pengganti tombol panah. */}
       <button
         onClick={() => go(index - 1)}
-        aria-label="Sebelumnya"
-        className="absolute left-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-header/80 hover:bg-header grid place-items-center"
-      >
-        ◀
-      </button>
+        aria-label="Slide sebelumnya"
+        className="absolute inset-y-0 left-0 w-1/2 cursor-w-resize"
+      />
       <button
         onClick={() => go(index + 1)}
-        aria-label="Berikutnya"
-        className="absolute right-3 top-1/2 -translate-y-1/2 size-10 rounded-full bg-header/80 hover:bg-header grid place-items-center"
-      >
-        ▶
-      </button>
+        aria-label="Slide berikutnya"
+        className="absolute inset-y-0 right-0 w-1/2 cursor-e-resize"
+      />
 
-      {/* Dots: dibuat dari jumlah slide, jadi otomatis ikut kalau slide ditambah */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
+      {/* Dots = indikator posisi. pointer-events-none supaya klik di area dots
+          tetap diteruskan ke zona kiri/kanan di bawahnya, bukan "tertahan" dots. */}
+      <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
         {slides.map((s, i) => (
-          <button
+          <span
             key={s.id}
-            onClick={() => go(i)}
-            aria-label={`Slide ${i + 1}`}
-            className={`size-3 rounded-full ${i === index ? 'bg-brand' : 'bg-main'}`}
+            className={`size-2.5 md:size-3 rounded-full ${i === index ? 'bg-brand' : 'bg-main'}`}
           />
         ))}
       </div>

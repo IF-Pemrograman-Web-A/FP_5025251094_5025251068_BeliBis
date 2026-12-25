@@ -1,0 +1,13 @@
+$kind: http-request
+description: → 200 kategori terbaru.
+url: "{{base_url}}/categories/1"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Bis Eksekutif"
+    }
+order: 3000

@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3b00ef44-1623-407f-8d4a-fa31158103ee
+
+cloudResources:
+  collections:
+    ../postman/collections/BeliBis API: a189670d-bbee-4797-a0db-0ab6715c3e81
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

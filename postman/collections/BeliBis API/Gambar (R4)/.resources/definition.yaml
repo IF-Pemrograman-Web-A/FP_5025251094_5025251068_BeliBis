@@ -1,0 +1,3 @@
+$kind: collection
+description: "Upload tervalidasi: tipe JPG/PNG/WebP/GIF, maks 2 MB, nama file dibuat acak di server."
+order: 6000

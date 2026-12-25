@@ -1,0 +1,3 @@
+$kind: collection
+description: ✓ Path sudah dicocokkan dengan src/api/index.js (login / register / logout / me). Login dulu sebelum folder lain (kecuali list produk/kategori yang publik).
+order: 1000

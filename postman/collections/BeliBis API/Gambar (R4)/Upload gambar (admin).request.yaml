@@ -1,0 +1,13 @@
+$kind: http-request
+description: '→ 201 { "path": "uploads/….jpg" }. Path ini yang diisi ke field image_path produk. 400/422 kalau bukan gambar atau kebesaran.'
+url: "{{base_url}}/images"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - ""
+      description: Pilih file gambar dari komputer (JPG/PNG/WebP/GIF, maks 2 MB)
+order: 1000

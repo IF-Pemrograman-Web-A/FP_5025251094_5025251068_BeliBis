@@ -1,0 +1,13 @@
+$kind: http-request
+description: → 200. id = id baris cart_items (bukan products_id).
+url: "{{base_url}}/cart/1"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "quantity": 2
+    }
+order: 3000

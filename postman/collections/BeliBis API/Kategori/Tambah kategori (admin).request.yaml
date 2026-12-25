@@ -1,0 +1,13 @@
+$kind: http-request
+description: → 200/201 kategori baru.
+url: "{{base_url}}/categories"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Bis Premium"
+    }
+order: 2000
